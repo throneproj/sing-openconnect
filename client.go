@@ -105,7 +105,7 @@ func NewClient(options ClientOptions) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	serverURL, err := parseServerURL(options.Server)
+	serverURL, err := parseServerURL(options.Server, options.Flavor)
 	if err != nil {
 		return nil, err
 	}
