@@ -864,6 +864,7 @@ func (a *anyConnectAuthentication) doAuthenticationRequest(
 			a.httpClient.Jar = authenticationJar
 			a.frontend.profile.network.httpTransport.CloseIdleConnections()
 		}
+		a.keepServerQuery(location)
 		currentURL = location
 	}
 	if xmlPostProbe {
@@ -960,9 +961,18 @@ func (a *anyConnectAuthentication) applyAuthenticationFormAction(form *anyConnec
 		a.authenticatedAddress = netip.Addr{}
 		a.peerCertificate = nil
 	}
+	a.keepServerQuery(targetURL)
 	a.currentURL = targetURL
 	form.Action = targetURL.String()
 	return nil
+}
+
+// ocserv wants its camouflage secret in the first request of every TLS connection, so a path the gateway names without a query keeps the one of the server URL.
+func (a *anyConnectAuthentication) keepServerQuery(target *url.URL) {
+	serverURL := a.frontend.profile.serverURL
+	if target.RawQuery == "" && equalAnyConnectURLHost(target, serverURL) {
+		target.RawQuery = serverURL.RawQuery
+	}
 }
 
 func (a *anyConnectAuthentication) resolveAuthenticationURL(reference string) (*url.URL, error) {

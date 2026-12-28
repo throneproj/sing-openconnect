@@ -8,7 +8,7 @@ import (
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
-func parseServerURL(server string) (*url.URL, error) {
+func parseServerURL(server string, flavor string) (*url.URL, error) {
 	if !strings.Contains(server, "://") {
 		server = "https://" + server
 	}
@@ -22,8 +22,12 @@ func parseServerURL(server string) (*url.URL, error) {
 	if serverURL.User != nil {
 		return nil, E.New("server must not contain URL user information")
 	}
-	if serverURL.RawQuery != "" || serverURL.Fragment != "" {
-		return nil, E.New("server must not contain a query or fragment")
+	if serverURL.Fragment != "" {
+		return nil, E.New("server must not contain a fragment")
+	}
+	// The query is the camouflage secret of ocserv.
+	if serverURL.RawQuery != "" && flavor != FlavorAnyConnect {
+		return nil, E.New("server must not contain a query with the ", flavor, " flavor")
 	}
 	return serverURL, nil
 }
